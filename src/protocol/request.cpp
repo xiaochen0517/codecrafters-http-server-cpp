@@ -43,11 +43,9 @@ void HttpRequest::parse_header_line(std::string &header_line)
     std::smatch match;
     if (std::regex_match(header_line, match, requestLineRegex))
     {
-        std::cout << "Line: '" << header_line << "' Matched\n";
         request_base_info_ = parse_request_base_info(header_line);
     } else {
         auto [header_key, header_value] = parse_request_header(header_line);
-        std::cout << "Key: '" << header_key << "' Value: '" << header_value << "'\n";
         headers_.insert({header_key, header_value});
     }
 }

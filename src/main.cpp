@@ -97,6 +97,20 @@ int main(int argc, char **argv)
     // 获取客户端请求数据
     HttpRequest request = HttpRequest::read_form_socket(client_fd);
     HttpRequestBaseInfo base_info = request.get_base_info();
+
+    std::cout << "Received request:\n"
+              << "======== Request Start ========\n"
+              << "Method: " << HttpMethodHelper::to_string(base_info.method) << "\n"
+              << "Path: " << base_info.path << "\n"
+              << "Version: " << base_info.version << "\n";
+
+    for (const auto &header : request.get_headers())
+    {
+        std::cout << "Header: " << header.first << " => " << header.second << "\n";
+    }
+
+    std::cout << "========  Request End  ========\n";
+
     HttpResponse response(HttpStatusCode::NOT_FOUND, "");
     if (base_info.path.empty())
     {
@@ -114,9 +128,9 @@ int main(int argc, char **argv)
     std::string response_str = response.build_response();
 
     std::cout << "Sending response:\n"
-              << "================\n"
+              << "======== Response Start ========\n"
               << response_str << "\n"
-              << "================\n";
+              << "========  Response End  ========\n";
 
     send(client_fd, response_str.c_str(), response_str.size(), 0);
 

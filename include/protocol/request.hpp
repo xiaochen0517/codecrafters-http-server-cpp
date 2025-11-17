@@ -37,6 +37,10 @@ public:
     {
         return request_base_info_;
     }
+    const std::unordered_map<std::string, std::string> &get_headers() const
+    {
+        return headers_;
+    }
 };
 
 #endif // HTTP_REQUEST_HPP
