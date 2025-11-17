@@ -7,61 +7,95 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netdb.h>
+#include <signal.h>
+#include <atomic>
 
-int main(int argc, char **argv) {
+// 全局标志用于优雅关闭
+std::atomic<bool> running(true);
+int server_fd_global = -1;
+
+// 信号处理函数
+void signal_handler(int signal) {
+  if (signal == SIGINT) {
+    std::cout << "\nReceived SIGINT, shutting down...\n";
+    running = false;
+    if (server_fd_global >= 0) {
+      close(server_fd_global);
+    }
+    exit(0);
+  }
+}
+
+int main(int argc, char **argv)
+{
   // Flush after every std::cout / std::cerr
   std::cout << std::unitbuf;
   std::cerr << std::unitbuf;
-  
+
+  // 注册信号处理器
+  signal(SIGINT, signal_handler);
+
   // You can use print statements as follows for debugging, they'll be visible when running tests.
   std::cout << "Logs from your program will appear here!\n";
 
   // TODO: Uncomment the code below to pass the first stage
-  
+
   int server_fd = socket(AF_INET, SOCK_STREAM, 0);
-  if (server_fd < 0) {
-   std::cerr << "Failed to create server socket\n";
-   return 1;
+  if (server_fd < 0)
+  {
+    std::cerr << "Failed to create server socket\n";
+    return 1;
   }
-  
+
   // Since the tester restarts your program quite often, setting SO_REUSEADDR
   // ensures that we don't run into 'Address already in use' errors
   int reuse = 1;
-  if (setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)) < 0) {
+  if (setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)) < 0)
+  {
     std::cerr << "setsockopt failed\n";
     return 1;
   }
-  
+
   struct sockaddr_in server_addr;
   server_addr.sin_family = AF_INET;
   server_addr.sin_addr.s_addr = INADDR_ANY;
   server_addr.sin_port = htons(4221);
-  
-  if (bind(server_fd, (struct sockaddr *) &server_addr, sizeof(server_addr)) != 0) {
+
+  if (bind(server_fd, (struct sockaddr *)&server_addr, sizeof(server_addr)) != 0)
+  {
     std::cerr << "Failed to bind to port 4221\n";
     return 1;
   }
-  
+
   int connection_backlog = 5;
-  if (listen(server_fd, connection_backlog) != 0) {
+  if (listen(server_fd, connection_backlog) != 0)
+  {
     std::cerr << "listen failed\n";
     return 1;
   }
-  
+
   struct sockaddr_in client_addr;
   int client_addr_len = sizeof(client_addr);
-  
-  std::cout << "Waiting for a client to connect...\n";
-  
-  int client_fd = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
-  if (client_fd < 0) {
-    std::cerr << "accept failed\n";
-    return 1;
-  }
-  std::cout << "Client connected\n";
 
-  send(client_fd, "HTTP/1.1 200 OK\r\n\r\n", 20, 0);
-  
+  std::cout << "Waiting for a client to connect...\n";
+
+  while (1)
+  {
+    // 检测 Ctrl+C 信号以优雅地关闭服务器
+
+
+    int client_fd = accept(server_fd, (struct sockaddr *)&client_addr, (socklen_t *)&client_addr_len);
+    if (client_fd < 0)
+    {
+      std::cerr << "accept failed\n";
+      continue;
+    }
+    std::cout << "Client connected: " << inet_ntoa(client_addr.sin_addr) << "\n";
+
+    send(client_fd, "HTTP/1.1 200 OK\r\n\r\n", 20, 0);
+
+    close(client_fd);
+  }
   close(server_fd);
 
   return 0;
