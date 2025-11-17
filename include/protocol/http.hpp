@@ -37,6 +37,11 @@ public:
     ~HttpResponse()
     {}
 
+    HttpStatusCode get_status_code() const
+    {
+        return status_code_;
+    }
+
     u_int32_t get_body_length() const;
 
     std::string build_response() const;

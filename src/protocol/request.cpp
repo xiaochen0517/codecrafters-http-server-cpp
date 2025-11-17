@@ -63,6 +63,7 @@ HttpRequest HttpRequest::read_form_socket(int socket_fd)
     while (!is_break && (bytesRead = recv(socket_fd, buffer, CHUNK_SIZE, 0)) > 0)
     {
         request.append(buffer, bytesRead);
+        // 遍历当前已获取到的数据，以行为单位读取请求头并进行处理
         size_t crlfPos = request.find("\r\n");
         while (crlfPos != std::string::npos)
         {
@@ -72,11 +73,12 @@ HttpRequest HttpRequest::read_form_socket(int socket_fd)
             request.erase(0, crlfPos + 2);
             if (line.empty())
             {
-                // 发现空行
+                // 发现空行，表示请求头结束
                 is_break = true;
                 break;
             }
             http_request.parse_header_line(line);
+            // 查找下一行的 \r\n
             crlfPos = request.find("\r\n");
         }
     }
