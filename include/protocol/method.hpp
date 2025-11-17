@@ -3,6 +3,8 @@
 
 #include <string>
 
+#include "base/exception.hpp"
+
 enum class HttpMethod
 {
     GET,
@@ -72,7 +74,6 @@ namespace HttpMethodHelper
         }
         else if ("PATCH" == method)
         {
-
             return HttpMethod::PATCH;
         }
         else if ("CONNECT" == method)
