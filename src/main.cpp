@@ -96,10 +96,21 @@ int main(int argc, char **argv)
 
     // 获取客户端请求数据
     HttpRequest request = HttpRequest::read_form_socket(client_fd);
+    HttpRequestBaseInfo base_info = request.get_base_info();
+    HttpResponse response(HttpStatusCode::NOT_FOUND, "");
+    if (base_info.path.empty())
+    {
+      std::cerr << "Failed to read HTTP request from client\n";
+      close(client_fd);
+      continue;
+    }
+    else if (base_info.path == "/")
+    {
+      std::cout << "Received request for root path '/'\n";
+      response = HttpResponse(HttpStatusCode::OK, "");
+    }
 
-    // 处理客户端请求（此处仅发送一个简单的响应）
-    HttpResponse response(HttpStatusCode::OK, "Hello, World!\n");
-    // HttpResponse response(HttpStatusCode::OK, "");
+    // 处理客户端请求
     std::string response_str = response.build_response();
 
     std::cout << "Sending response:\n"

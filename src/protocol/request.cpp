@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <regex>
+#include <tuple>
 #include <sys/socket.h>
 #include <boost/algorithm/string.hpp>
 
@@ -11,7 +12,30 @@ const std::regex requestLineRegex{
 
 HttpRequestBaseInfo parse_request_base_info(std::string &line_str)
 {
-    
+    std::vector<std::string> components;
+    boost::split(components, line_str, boost::is_any_of(" "));
+    if (components.size() != 3)
+    {
+        throw std::runtime_error("Invalid HTTP request line: " + line_str);
+    }
+    return HttpRequestBaseInfo{
+        HttpMethodHelper::to_enum(components[0]),
+        components[1],
+        components[2]};
+}
+
+std::tuple<std::string, std::string> parse_request_header(std::string &line_str)
+{
+    size_t pos = line_str.find(": ");
+    if (pos == std::string::npos)
+    {
+        throw std::runtime_error("Invalid HTTP header line: " + line_str);
+    }
+
+    std::string key = line_str.substr(0, pos);
+    std::string value = line_str.substr(pos + 2);
+
+    return {key, value};
 }
 
 void HttpRequest::parse_header_line(std::string &header_line)
@@ -20,7 +44,11 @@ void HttpRequest::parse_header_line(std::string &header_line)
     if (std::regex_match(header_line, match, requestLineRegex))
     {
         std::cout << "Line: '" << header_line << "' Matched\n";
-        parse_request_base_info(header_line);
+        request_base_info_ = parse_request_base_info(header_line);
+    } else {
+        auto [header_key, header_value] = parse_request_header(header_line);
+        std::cout << "Key: '" << header_key << "' Value: '" << header_value << "'\n";
+        headers_.insert({header_key, header_value});
     }
 }
 
@@ -44,7 +72,6 @@ HttpRequest HttpRequest::read_form_socket(int socket_fd)
             std::string line = request.substr(0, crlfPos);
             // 从缓冲区移除已处理的行和 \r\n（共 +2 字节）
             request.erase(0, crlfPos + 2);
-            std::cout << "Data Line: '" << line << "'\n";
             if (line.empty())
             {
                 // 发现空行

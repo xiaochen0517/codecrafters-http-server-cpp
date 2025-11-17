@@ -10,9 +10,9 @@
 
 struct HttpRequestBaseInfo
 {
-    HttpMethod method_;
-    std::string path_;
-    std::string protocol_version_;
+    HttpMethod method;
+    std::string path;
+    std::string version;
 };
 
 class HttpRequest
@@ -32,6 +32,11 @@ public:
     {
     }
     static HttpRequest read_form_socket(int socket_fd);
+
+    const HttpRequestBaseInfo &get_base_info() const
+    {
+        return request_base_info_;
+    }
 };
 
 #endif // HTTP_REQUEST_HPP
