@@ -10,16 +10,21 @@
 #include <signal.h>
 #include <atomic>
 
+#include "protocol/http.hpp"
+
 // 全局标志用于优雅关闭
 std::atomic<bool> running(true);
 int server_fd_global = -1;
 
 // 信号处理函数
-void signal_handler(int signal) {
-  if (signal == SIGINT) {
+void signal_handler(int signal)
+{
+  if (signal == SIGINT)
+  {
     std::cout << "\nReceived SIGINT, shutting down...\n";
     running = false;
-    if (server_fd_global >= 0) {
+    if (server_fd_global >= 0)
+    {
       close(server_fd_global);
     }
     exit(0);
@@ -81,9 +86,6 @@ int main(int argc, char **argv)
 
   while (1)
   {
-    // 检测 Ctrl+C 信号以优雅地关闭服务器
-
-
     int client_fd = accept(server_fd, (struct sockaddr *)&client_addr, (socklen_t *)&client_addr_len);
     if (client_fd < 0)
     {
@@ -92,7 +94,20 @@ int main(int argc, char **argv)
     }
     std::cout << "Client connected: " << inet_ntoa(client_addr.sin_addr) << "\n";
 
-    send(client_fd, "HTTP/1.1 200 OK\r\n\r\n", 20, 0);
+    // 获取客户端请求数据
+    HttpRequest request = HttpRequest::read_form_socket(client_fd);
+
+    // 处理客户端请求（此处仅发送一个简单的响应）
+    HttpResponse response(HttpStatusCode::OK, "Hello, World!\n");
+    // HttpResponse response(HttpStatusCode::OK, "");
+    std::string response_str = response.build_response();
+
+    std::cout << "Sending response:\n"
+              << "================\n"
+              << response_str << "\n"
+              << "================\n";
+
+    send(client_fd, response_str.c_str(), response_str.size(), 0);
 
     close(client_fd);
   }

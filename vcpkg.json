@@ -1,6 +1,7 @@
 {
-    "dependencies": [
-        "pthreads",
-        "zlib"
-    ]
+  "dependencies": [
+    "pthreads",
+    "zlib",
+    "boost-algorithm"
+  ]
 }
