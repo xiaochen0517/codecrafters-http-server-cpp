@@ -37,4 +37,13 @@ namespace StrUtil
     {
         return str.rfind(prefix, 0) == 0;
     }
+
+    bool equals_ignore_case(const std::string &a, const std::string &b)
+    {
+        if (a.size() != b.size())
+            return false;
+        return std::equal(a.begin(), a.end(), b.begin(), [](char x, char y)
+                          { return std::tolower(static_cast<unsigned char>(x)) ==
+                                   std::tolower(static_cast<unsigned char>(y)); });
+    }
 }

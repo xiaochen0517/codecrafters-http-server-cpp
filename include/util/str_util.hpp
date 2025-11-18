@@ -11,6 +11,7 @@ namespace StrUtil
     std::vector<std::string> split(const std::string &str, const std::string &delimiter);
 
     bool starts_with(const std::string &str, const std::string &prefix);
+    bool equals_ignore_case(const std::string &a, const std::string &b);
 }
 
 #endif // HTTP_STR_UTIL_HPP
