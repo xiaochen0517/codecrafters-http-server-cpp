@@ -9,6 +9,7 @@
 #include <netdb.h>
 #include <signal.h>
 #include <atomic>
+#include <CLI/CLI.hpp>
 
 #include "protocol/http.hpp"
 #include "util/str_util.hpp"
@@ -101,29 +102,19 @@ void handle_client(int client_fd, sockaddr_in client_addr)
   }
 }
 
-int main(int argc, char **argv)
+void start_server(uint16_t port, size_t max_threads)
 {
-  // Flush after every std::cout / std::cerr
-  std::cout << std::unitbuf;
-  std::cerr << std::unitbuf;
-
-  // 注册信号处理器
-  signal(SIGINT, signal_handler);
-  signal(SIGTERM, signal_handler);
-
-  const uint16_t PORT = 4221;
-  const size_t MAX_THREADS = 10;
 
   server = std::make_unique<SocketServer>(
-      PORT,
-      MAX_THREADS,
+      port,
+      max_threads,
       ThreadPool::WaitStrategy::BLOCK // 或 REJECT、CALLER_RUNS
   );
 
   if (!server->start(handle_client))
   {
     std::cerr << "服务器启动失败" << std::endl;
-    return 1;
+    exit(1);
   }
 
   // 主线程等待
@@ -131,5 +122,31 @@ int main(int argc, char **argv)
   {
     sleep(1);
   }
+}
+
+int main(int argc, char **argv)
+{
+  // Flush after every std::cout / std::cerr
+  std::cout << std::unitbuf;
+  std::cerr << std::unitbuf;
+
+  CLI::App app{"A simple HTTP server"};
+
+  // 注册信号处理器
+  signal(SIGINT, signal_handler);
+  signal(SIGTERM, signal_handler);
+
+  uint16_t port = 4221;
+  size_t threads = 10;
+
+  app.add_option("-p,--port", port, "Port to listen on")
+      ->default_val("4221");
+  app.add_option("-t,--threads", threads, "Number of worker threads")
+      ->default_val("10");
+
+  CLI11_PARSE(app, argc, argv);
+
+  start_server(port, threads);
+
   return 0;
 }

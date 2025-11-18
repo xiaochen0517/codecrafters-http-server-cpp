@@ -1,7 +1,8 @@
 {
   "dependencies": [
+    "catch2",
     "pthreads",
     "zlib",
-    "catch2"
+    "cli11"
   ]
 }
