@@ -74,17 +74,12 @@ void register_routes()
         }
         const std::string &file_content = req.get_body();
         std::vector<std::string> file_paths;
-        for (size_t i = 1; i < base_info.path_segments.size() - 1; i++)
+        for (size_t i = 1; i < base_info.path_segments.size(); i++)
         {
             file_paths.push_back(base_info.path_segments[i]);
         }
         std::string full_path = PathUtil::append_paths(config.directory, file_paths);
         std::cout << "Uploading file to: '" << full_path << "'\n";
-        // 列出文件夹中的所有文件
-        for (const auto &entry : std::filesystem::directory_iterator(config.directory))
-        {
-            std::cout << "File: '" << entry.path().filename().string() << "'\n";
-        }
         // 检查文件是否已存在
         if (std::filesystem::exists(full_path))
         {
