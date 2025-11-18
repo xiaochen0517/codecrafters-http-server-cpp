@@ -130,6 +130,18 @@ int main(int argc, char **argv)
         response = HttpResponse(HttpStatusCode::OK, base_info.path_segments[1]);
       }
     }
+    else if (base_info.path_segments[0] == "user-agent")
+    {
+      auto headers = request.get_headers();
+      if (headers.find("User-Agent") != headers.end())
+      {
+        response = HttpResponse(HttpStatusCode::OK, headers["User-Agent"]);
+      }
+      else
+      {
+        response = HttpResponse(HttpStatusCode::OK, "No User-Agent header found");
+      }
+    }
 
     // 处理客户端请求
     std::string response_str = response.build_response();
