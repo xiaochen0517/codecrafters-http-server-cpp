@@ -41,7 +41,8 @@ HttpResponse DefaultHandler::handle(HttpRequest &request, ServerConfig &config)
     }
     else if (StrUtil::equals_ignore_case(base_info.path_segments[0], "files"))
     {
-        response = HttpResponse(HttpStatusCode::NOT_FOUND, "Not Found Specified File");
+        std::string current_response_content_type = HttpResponseContentType::APPLICATION_OCTET_STREAM;
+        response = HttpResponse(HttpStatusCode::NOT_FOUND, current_response_content_type, "Not Found Specified File");
         // 获取文件路径
         if (base_info.path_segments.size() >= 2 && !base_info.path_segments[1].empty())
         {
@@ -58,7 +59,7 @@ HttpResponse DefaultHandler::handle(HttpRequest &request, ServerConfig &config)
             {
                 std::ostringstream ss;
                 ss << file.rdbuf();
-                response = HttpResponse(HttpStatusCode::OK, ss.str());
+                response = HttpResponse(HttpStatusCode::OK, current_response_content_type, ss.str());
             }
         }
     }
