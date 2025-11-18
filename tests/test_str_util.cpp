@@ -28,6 +28,21 @@ TEST_CASE("StrUtil::split splits string by single character delimiter", "[str_ut
     REQUIRE(result[1] == "two");
     REQUIRE(result[2] == "three");
     REQUIRE(result[3] == "four");
+
+    str = "/";
+    result = StrUtil::split(str, '/');
+    REQUIRE(result.size() == 2);
+    REQUIRE(result[0] == "");
+    REQUIRE(result[1] == "");
+
+    str = "/test/path/for/splitting";
+    result = StrUtil::split(str, '/');
+    REQUIRE(result.size() == 5);
+    REQUIRE(result[0] == "");
+    REQUIRE(result[1] == "test");
+    REQUIRE(result[2] == "path");
+    REQUIRE(result[3] == "for");
+    REQUIRE(result[4] == "splitting");
 }
 
 TEST_CASE("StrUtil::split splits string by string delimiter", "[str_util][split][string]")

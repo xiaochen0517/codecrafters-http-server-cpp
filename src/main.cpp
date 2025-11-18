@@ -110,15 +110,25 @@ int main(int argc, char **argv)
     std::cout << "<<<<<<<<  Request End  <<<<<<<<\n\n";
 
     HttpResponse response(HttpStatusCode::NOT_FOUND, "");
-    if (base_info.path.empty())
+
+    if (base_info.path_segments.empty())
     {
-      std::cerr << "Failed to read HTTP request from client\n";
-      close(client_fd);
-      continue;
+      response = HttpResponse(HttpStatusCode::OK, "Welcome to my HTTP server!");
     }
-    else if (base_info.path == "/")
+    else if (base_info.path_segments[0] == "hello")
     {
-      response = HttpResponse(HttpStatusCode::OK, "");
+      response = HttpResponse(HttpStatusCode::OK, "text/plain", "Hello, World!");
+    }
+    else if (base_info.path_segments[0] == "echo")
+    {
+      if (base_info.path_segments.size() != 2)
+      {
+        response = HttpResponse(HttpStatusCode::NOT_FOUND, "Path for echo must be /echo/{message}");
+      }
+      else
+      {
+        response = HttpResponse(HttpStatusCode::OK, base_info.path_segments[1]);
+      }
     }
 
     // 处理客户端请求

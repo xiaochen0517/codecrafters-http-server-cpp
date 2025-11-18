@@ -32,4 +32,9 @@ namespace StrUtil
         result.push_back(str.substr(start));
         return result;
     }
+
+    bool starts_with(const std::string &str, const std::string &prefix)
+    {
+        return str.rfind(prefix, 0) == 0;
+    }
 }

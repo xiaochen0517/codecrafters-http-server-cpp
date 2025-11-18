@@ -9,6 +9,8 @@ namespace StrUtil
     std::string trim(const std::string &str);
     std::vector<std::string> split(const std::string &str, char delimiter);
     std::vector<std::string> split(const std::string &str, const std::string &delimiter);
+
+    bool starts_with(const std::string &str, const std::string &prefix);
 }
 
 #endif // HTTP_STR_UTIL_HPP

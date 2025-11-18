@@ -12,6 +12,7 @@ struct HttpRequestBaseInfo
 {
     HttpMethod method;
     std::string path;
+    std::vector<std::string> path_segments;
     std::string version;
 };
 

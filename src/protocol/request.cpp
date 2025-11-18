@@ -17,9 +17,21 @@ HttpRequestBaseInfo parse_request_base_info(std::string &line_str)
     {
         throw std::runtime_error("Invalid HTTP request line: " + line_str);
     }
+    std::string path = components[1];
+    if (path.empty() || !StrUtil::starts_with(path, "/"))
+    {
+        throw std::runtime_error("Invalid HTTP request path: " + path);
+    }
+    std::vector<std::string> path_segments;
+    if (path != "/")
+    {
+        path_segments = StrUtil::split(path, "/");
+        path_segments.erase(path_segments.begin()); // 移除第一个空字符串
+    }
     return HttpRequestBaseInfo{
         HttpMethodHelper::to_enum(components[0]),
-        components[1],
+        path,
+        path_segments,
         components[2]};
 }
 
@@ -43,7 +55,9 @@ void HttpRequest::parse_header_line(std::string &header_line)
     if (std::regex_match(header_line, match, requestLineRegex))
     {
         request_base_info_ = parse_request_base_info(header_line);
-    } else {
+    }
+    else
+    {
         auto [header_key, header_value] = parse_request_header(header_line);
         headers_.insert({header_key, header_value});
     }
