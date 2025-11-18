@@ -8,6 +8,8 @@
 #include "protocol/response.hpp"
 #include "server/socket_server.hpp"
 
+void register_routes();
+
 class DefaultHandler
 {
 public:

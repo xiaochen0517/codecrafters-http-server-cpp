@@ -5,7 +5,9 @@
 #include <sys/socket.h>
 
 #include "protocol/request.hpp"
+#include "protocol/header.hpp"
 #include "util/str_util.hpp"
+#include "util/path_util.hpp"
 
 const std::regex requestLineRegex{
     R"(^(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH|CONNECT|TRACE)\s+(.+)\s+HTTP/(\d+\.\d+)$)"};
@@ -17,20 +19,10 @@ HttpRequestBaseInfo parse_request_base_info(std::string &line_str)
     {
         throw std::runtime_error("Invalid HTTP request line: " + line_str);
     }
-    std::string path = components[1];
-    if (path.empty() || !StrUtil::starts_with(path, "/"))
-    {
-        throw std::runtime_error("Invalid HTTP request path: " + path);
-    }
-    std::vector<std::string> path_segments;
-    if (path != "/")
-    {
-        path_segments = StrUtil::split(path, "/");
-        path_segments.erase(path_segments.begin()); // 移除第一个空字符串
-    }
+    std::vector<std::string> path_segments = PathUtil::split_url_path(components[1]);
     return HttpRequestBaseInfo{
         HttpMethodHelper::to_enum(components[0]),
-        path,
+        components[1],
         path_segments,
         components[2]};
 }
@@ -60,6 +52,10 @@ void HttpRequest::parse_header_line(std::string &header_line)
     {
         auto [header_key, header_value] = parse_request_header(header_line);
         headers_.insert({header_key, header_value});
+        if (StrUtil::equals_ignore_case(header_key, std::string(HttpHeaders::CONTENT_LENGTH)))
+        {
+            content_length_ = std::stoull(header_value);
+        }
     }
 }
 
@@ -94,6 +90,11 @@ HttpRequest HttpRequest::read_form_socket(int socket_fd)
             // 查找下一行的 \r\n
             crlfPos = request.find("\r\n");
         }
+    }
+    // 截取 content_length_ 长度的内容作为请求体
+    if (http_request.content_length_ > 0 && request.size() >= http_request.content_length_)
+    {
+        http_request.body_ = request.substr(0, http_request.content_length_);
     }
     return http_request;
 }

@@ -15,6 +15,7 @@
 #include "util/str_util.hpp"
 #include "server/socket_server.hpp"
 #include "server/handler.hpp"
+#include "server/http_router.hpp"
 
 // 全局标志用于优雅关闭
 std::atomic<bool> running(true);
@@ -53,7 +54,7 @@ void handle_client(int client_fd, sockaddr_in client_addr, ServerConfig &config)
 
     std::cout << "<<<<<<<<  Request End  <<<<<<<<\n\n";
 
-    HttpResponse response = DefaultHandler::handle(request, config);
+    HttpResponse response = HttpRouter::handle_request(request, config);
     
     // 处理客户端请求
     std::string response_str = response.build_response();
@@ -73,6 +74,7 @@ void handle_client(int client_fd, sockaddr_in client_addr, ServerConfig &config)
 
 void start_server(uint16_t port, size_t max_threads, std::string &directory)
 {
+  register_routes();
   ServerConfig config{directory};
   server = std::make_unique<SocketServer>(
       port,

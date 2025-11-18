@@ -8,6 +8,7 @@
 #include <optional>
 
 #include "server/handler.hpp"
+#include "util/path_util.hpp"
 
 // 处理函数类型
 using HandlerFunc = std::function<HttpResponse(HttpRequest &request, ServerConfig &config)>;
@@ -50,7 +51,23 @@ public:
         std::string method = HttpMethodHelper::to_string(base_info.method);
         for (const auto &route : instance().routes)
         {
-            if (route.path == base_info.path_segments[0] && (route.method == "*" || route.method == method))
+            std::vector<std::string> route_path_segments = PathUtil::split_url_path(route.path);
+            // 判断当前路由的所有n个段是否与请求路径的前n个段匹配
+            if (route_path_segments.size() > base_info.path_segments.size())
+            {
+                continue; // 路由路径段多于请求路径段，必不匹配
+            }
+            bool all_segments_match = true;
+            for (size_t i = 0; i < route_path_segments.size(); ++i)
+            {
+                bool segment_match = StrUtil::equals_ignore_case(route_path_segments[i], base_info.path_segments[i]);
+                if (!segment_match)
+                {
+                    all_segments_match = false;
+                    break;
+                }
+            }
+            if (all_segments_match && (route.method == "*" || route.method == method))
             {
                 return route.handler;
             }

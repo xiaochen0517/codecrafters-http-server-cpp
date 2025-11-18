@@ -22,6 +22,7 @@ private:
     HttpRequestBaseInfo request_base_info_;
     std::unordered_map<std::string, std::string> headers_;
     u_int64_t content_length_ = 0;
+    std::string body_;
 
     void parse_header_line(std::string &header_line);
 
@@ -41,6 +42,20 @@ public:
     const std::unordered_map<std::string, std::string> &get_headers() const
     {
         return headers_;
+    }
+
+    u_int64_t get_content_length() const
+    {
+        return content_length_;
+    }
+    const std::string &get_body() const
+    {
+        return body_;
+    }
+    void set_body(const std::string &body)
+    {
+        body_ = body;
+        content_length_ = body.size();
     }
 };
 

@@ -6,6 +6,8 @@ std::string http_status_code_to_string(HttpStatusCode code)
     {
     case HttpStatusCode::OK:
         return "200 OK";
+    case HttpStatusCode::BAD_REQUEST:
+        return "400 Bad Request";
     case HttpStatusCode::NOT_FOUND:
         return "404 Not Found";
     case HttpStatusCode::INTERNAL_SERVER_ERROR:

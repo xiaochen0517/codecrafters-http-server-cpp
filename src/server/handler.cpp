@@ -3,47 +3,41 @@
 
 #include "server/handler.hpp"
 #include "util/str_util.hpp"
+#include "server/http_router.hpp"
 #include "server/route_macros.hpp"
 
-HttpResponse DefaultHandler::handle(HttpRequest &request, ServerConfig &config)
+void register_routes()
 {
-    HttpRequestBaseInfo base_info = request.get_base_info();
-    HttpResponse response(HttpStatusCode::NOT_FOUND, "");
-    if (base_info.path_segments.empty())
-    {
-        response = HttpResponse(HttpStatusCode::OK, "Welcome to my HTTP server!");
-    }
-    else if (StrUtil::equals_ignore_case(base_info.path_segments[0], "hello"))
-    {
-        response = HttpResponse(HttpStatusCode::OK, "text/plain", "Hello, World!");
-    }
-    else if (StrUtil::equals_ignore_case(base_info.path_segments[0], "echo"))
-    {
+    REGISTER_ROUTE("/echo", "GET", req, config, {
+        HttpRequestBaseInfo base_info = req.get_base_info();
         if (base_info.path_segments.size() != 2)
         {
-            response = HttpResponse(HttpStatusCode::NOT_FOUND, "Path for echo must be /echo/{message}");
+            return HttpResponse(HttpStatusCode::NOT_FOUND, "Path for echo must be /echo/{message}");
         }
-        else
-        {
-            response = HttpResponse(HttpStatusCode::OK, base_info.path_segments[1]);
-        }
-    }
-    else if (StrUtil::equals_ignore_case(base_info.path_segments[0], "user-agent"))
-    {
-        auto headers = request.get_headers();
+        return HttpResponse(HttpStatusCode::OK, base_info.path_segments[1]);
+    });
+
+    REGISTER_ROUTE("/hello", "GET", req, config, {
+        std::cout << req.get_base_info().path << std::endl;
+        return HttpResponse(HttpStatusCode::OK, "text/plain", "Hello, World!");
+    });
+
+    REGISTER_ROUTE("/user-agent", "GET", req, config, {
+        auto headers = req.get_headers();
         if (headers.find("User-Agent") != headers.end())
         {
-            response = HttpResponse(HttpStatusCode::OK, headers["User-Agent"]);
+            return HttpResponse(HttpStatusCode::OK, headers["User-Agent"]);
         }
         else
         {
-            response = HttpResponse(HttpStatusCode::OK, "No User-Agent header found");
+            return HttpResponse(HttpStatusCode::OK, "No User-Agent header found");
         }
-    }
-    else if (StrUtil::equals_ignore_case(base_info.path_segments[0], "files"))
-    {
+    });
+
+    REGISTER_ROUTE("/files", "GET", req, config, {
+        HttpRequestBaseInfo base_info = req.get_base_info();
         std::string current_response_content_type = HttpResponseContentType::APPLICATION_OCTET_STREAM;
-        response = HttpResponse(HttpStatusCode::NOT_FOUND, current_response_content_type, "Not Found Specified File");
+        HttpResponse response(HttpStatusCode::NOT_FOUND, current_response_content_type, "Not Found Specified File");
         // 获取文件路径
         if (base_info.path_segments.size() >= 2 && !base_info.path_segments[1].empty())
         {
@@ -63,17 +57,29 @@ HttpResponse DefaultHandler::handle(HttpRequest &request, ServerConfig &config)
                 response = HttpResponse(HttpStatusCode::OK, current_response_content_type, ss.str());
             }
         }
-    }
-    return response;
-}
+        return response;
+    });
 
-class DefaultController
-{
-public:
-    // 方式一：使用宏直接定义路由处理函数
-    HTTP_METHOD("/aaaa", "GET")
-    {
-        HttpResponse resp(HttpStatusCode::OK, "You have reached /aaaa via GET");
-        return resp;
-    };
-};
+    REGISTER_ROUTE("/files", "POST", req, config, {
+        HttpRequestBaseInfo base_info = req.get_base_info();
+        if (base_info.path_segments.size() != 2 || base_info.path_segments[1].empty())
+        {
+            return HttpResponse(HttpStatusCode::NOT_FOUND, "No file name specified in path");
+        }
+        std::string file_name = base_info.path_segments[1];
+        if (req.get_content_length() == 0)
+        {
+            return HttpResponse(HttpStatusCode::BAD_REQUEST, "No file content provided");
+        }
+        const std::string &file_content = req.get_body();
+        std::string full_path = config.directory + "/" + file_name;
+        std::ofstream file(full_path, std::ios::out | std::ios::binary);
+        if (!file)
+        {
+            return HttpResponse(HttpStatusCode::INTERNAL_SERVER_ERROR, "Failed to create file");
+        }
+        file.write(file_content.c_str(), file_content.size());
+        file.close();
+        return HttpResponse(HttpStatusCode::OK, "File uploaded successfully");
+    });
+}
