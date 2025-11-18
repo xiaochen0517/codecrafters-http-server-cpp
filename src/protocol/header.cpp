@@ -1,7 +1,7 @@
 #include <iostream>
-#include <boost/algorithm/string.hpp>
 
 #include "protocol/header.hpp"
+#include "util/str_util.hpp"
 
 std::string HttpHeaders::build_http_header(const std::unordered_map<std::string, std::string> &headers)
 {
@@ -20,12 +20,8 @@ HeaderLine HttpHeaders::parse_http_header(const std::string &header_str)
         return {"", ""};
     }
 
-    std::string key = header_str.substr(0, delimiter_pos);
-    std::string value = header_str.substr(delimiter_pos + 1); // Skip ": "
-
-    std::cout << "Raw key: '" << key << "', Raw value: '" << value << "'\n";
-    boost::trim(value);
-    boost::trim(key);
+    std::string key = StrUtil::trim(header_str.substr(0, delimiter_pos));
+    std::string value = StrUtil::trim(header_str.substr(delimiter_pos + 1));
     std::cout << "Trimmed key: '" << key << "', Trimmed value: '" << value << "'\n";
 
     return {key, value};

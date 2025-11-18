@@ -3,17 +3,16 @@
 #include <regex>
 #include <tuple>
 #include <sys/socket.h>
-#include <boost/algorithm/string.hpp>
 
 #include "protocol/request.hpp"
+#include "util/str_util.hpp"
 
 const std::regex requestLineRegex{
     R"(^(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH|CONNECT|TRACE)\s+(.+)\s+HTTP/(\d+\.\d+)$)"};
 
 HttpRequestBaseInfo parse_request_base_info(std::string &line_str)
 {
-    std::vector<std::string> components;
-    boost::split(components, line_str, boost::is_any_of(" "));
+    std::vector<std::string> components = StrUtil::split(line_str, " ");
     if (components.size() != 3)
     {
         throw std::runtime_error("Invalid HTTP request line: " + line_str);
