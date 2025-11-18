@@ -22,7 +22,7 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src)
 find_package(Threads REQUIRED)
 find_package(ZLIB REQUIRED)
 find_package(Catch2 3 REQUIRED)
-find_package(CLI11 REQUIRED)
+find_package(CLI11 CONFIG REQUIRED)
 
 # 主程序可执行文件
 add_executable(http-server ${SOURCE_FILES})

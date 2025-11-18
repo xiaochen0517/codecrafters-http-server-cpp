@@ -9,6 +9,8 @@
 #include <netdb.h>
 #include <signal.h>
 #include <atomic>
+
+#define CLI11_COMPILE
 #include <CLI/CLI.hpp>
 
 #include "protocol/http.hpp"
@@ -16,6 +18,7 @@
 #include "server/socket_server.hpp"
 #include "server/handler.hpp"
 #include "server/http_router.hpp"
+
 
 // 全局标志用于优雅关闭
 std::atomic<bool> running(true);
