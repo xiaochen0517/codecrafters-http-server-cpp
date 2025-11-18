@@ -48,7 +48,7 @@ void register_routes()
                 file_path += "/";
                 file_path += base_info.path_segments[i];
             }
-            std::string full_path = config.directory + file_path;
+            std::string full_path = PathUtil::append_paths(config.directory, {file_path});
             // 读取文件内容
             std::ifstream file(full_path, std::ios::in | std::ios::binary);
             if (file)
@@ -73,7 +73,7 @@ void register_routes()
             return HttpResponse(HttpStatusCode::BAD_REQUEST, "No file content provided");
         }
         const std::string &file_content = req.get_body();
-        std::string full_path = config.directory + "/" + file_name;
+        std::string full_path = PathUtil::append_paths(config.directory, {file_name});
         std::cout << "Uploading file to: '" << full_path << "'\n";
         // 检查文件是否已存在
         if (std::filesystem::exists(full_path))

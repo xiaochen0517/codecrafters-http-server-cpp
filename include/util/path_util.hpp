@@ -3,7 +3,7 @@
 
 #include <string>
 #include <vector>
-
+#include <filesystem>
 
 #include "base/exception.hpp"
 #include "util/str_util.hpp"
@@ -24,6 +24,16 @@ namespace PathUtil
       path_segments.erase(path_segments.begin()); // 移除第一个空字符串
     }
     return path_segments;
+  }
+
+  static std::string append_paths(const std::string &directory, const std::vector<std::string> &paths)
+  {
+    std::filesystem::path full_path(directory);
+    for (const auto &p : paths)
+    {
+      full_path.append(p);
+    }
+    return full_path.string();
   }
 } // namespace PathUtil
 

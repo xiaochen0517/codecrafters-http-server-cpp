@@ -8,7 +8,7 @@
             "program": "${workspaceFolder}/build/http-server",
             "args": [
                 "--directory",
-                "/tmp"
+                "/tmp/"
             ],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
