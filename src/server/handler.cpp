@@ -1,5 +1,6 @@
 #include <fstream>
 #include <sstream>
+#include <filesystem>
 
 #include "server/handler.hpp"
 #include "util/str_util.hpp"
@@ -73,6 +74,12 @@ void register_routes()
         }
         const std::string &file_content = req.get_body();
         std::string full_path = config.directory + "/" + file_name;
+        // 检查文件是否已存在
+        if (std::filesystem::exists(full_path))
+        {
+            return HttpResponse(HttpStatusCode::CREATED, "File already exists");
+        }
+        // 创建并写入文件
         std::ofstream file(full_path, std::ios::out | std::ios::binary);
         if (!file)
         {
