@@ -42,13 +42,13 @@ void register_routes()
         // 获取文件路径
         if (base_info.path_segments.size() >= 2 && !base_info.path_segments[1].empty())
         {
-            std::string file_path = "";
+            std::vector<std::string> file_paths;
             for (size_t i = 1; i < base_info.path_segments.size(); ++i)
             {
-                file_path += "/";
-                file_path += base_info.path_segments[i];
+                file_paths.push_back(base_info.path_segments[i]);
             }
-            std::string full_path = PathUtil::append_paths(config.directory, {file_path});
+            std::string full_path = PathUtil::append_paths(config.directory, file_paths);
+            std::cout << "Reading file from: '" << full_path << "'\n";
             // 读取文件内容
             std::ifstream file(full_path, std::ios::in | std::ios::binary);
             if (file)
@@ -73,8 +73,12 @@ void register_routes()
             return HttpResponse(HttpStatusCode::BAD_REQUEST, "No file content provided");
         }
         const std::string &file_content = req.get_body();
-        
-        std::string full_path = PathUtil::append_paths(config.directory, {file_name});
+        std::vector<std::string> file_paths;
+        for (size_t i = 1; i < base_info.path_segments.size() - 1; ++i)
+        {
+            file_paths.push_back(base_info.path_segments[i]);
+        }
+        std::string full_path = PathUtil::append_paths(config.directory, file_paths);
         std::cout << "Uploading file to: '" << full_path << "'\n";
         // 列出文件夹中的所有文件
         for (const auto &entry : std::filesystem::directory_iterator(config.directory))
