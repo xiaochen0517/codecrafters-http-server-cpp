@@ -3,6 +3,7 @@
 
 #include "server/handler.hpp"
 #include "util/str_util.hpp"
+#include "server/route_macros.hpp"
 
 HttpResponse DefaultHandler::handle(HttpRequest &request, ServerConfig &config)
 {
@@ -65,3 +66,14 @@ HttpResponse DefaultHandler::handle(HttpRequest &request, ServerConfig &config)
     }
     return response;
 }
+
+class DefaultController
+{
+public:
+    // 方式一：使用宏直接定义路由处理函数
+    HTTP_METHOD("/aaaa", "GET")
+    {
+        HttpResponse resp(HttpStatusCode::OK, "You have reached /aaaa via GET");
+        return resp;
+    };
+};

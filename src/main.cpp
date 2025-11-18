@@ -54,7 +54,7 @@ void handle_client(int client_fd, sockaddr_in client_addr, ServerConfig &config)
     std::cout << "<<<<<<<<  Request End  <<<<<<<<\n\n";
 
     HttpResponse response = DefaultHandler::handle(request, config);
-
+    
     // 处理客户端请求
     std::string response_str = response.build_response();
 
