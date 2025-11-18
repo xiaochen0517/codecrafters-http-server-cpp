@@ -43,7 +43,7 @@ void register_routes()
         if (base_info.path_segments.size() >= 2 && !base_info.path_segments[1].empty())
         {
             std::vector<std::string> file_paths;
-            for (size_t i = 1; i < base_info.path_segments.size(); ++i)
+            for (size_t i = 1; i < base_info.path_segments.size(); i++)
             {
                 file_paths.push_back(base_info.path_segments[i]);
             }
@@ -74,7 +74,7 @@ void register_routes()
         }
         const std::string &file_content = req.get_body();
         std::vector<std::string> file_paths;
-        for (size_t i = 1; i < base_info.path_segments.size() - 1; ++i)
+        for (size_t i = 1; i < base_info.path_segments.size() - 1; i++)
         {
             file_paths.push_back(base_info.path_segments[i]);
         }
