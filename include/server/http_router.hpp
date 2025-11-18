@@ -46,7 +46,9 @@ public:
     {
         if (base_info.path_segments.empty())
         {
-            return std::nullopt;
+            return [](HttpRequest &req, ServerConfig &config) {
+                return HttpResponse(HttpStatusCode::OK, "Welcome to the HTTP Server!");
+            };
         }
         std::string method = HttpMethodHelper::to_string(base_info.method);
         for (const auto &route : instance().routes)
