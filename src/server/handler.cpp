@@ -73,8 +73,14 @@ void register_routes()
             return HttpResponse(HttpStatusCode::BAD_REQUEST, "No file content provided");
         }
         const std::string &file_content = req.get_body();
+        
         std::string full_path = PathUtil::append_paths(config.directory, {file_name});
         std::cout << "Uploading file to: '" << full_path << "'\n";
+        // 列出文件夹中的所有文件
+        for (const auto &entry : std::filesystem::directory_iterator(config.directory))
+        {
+            std::cout << "File: '" << entry.path().filename().string() << "'\n";
+        }
         // 检查文件是否已存在
         if (std::filesystem::exists(full_path))
         {
