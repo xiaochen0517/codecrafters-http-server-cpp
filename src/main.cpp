@@ -14,6 +14,7 @@
 #include "protocol/http.hpp"
 #include "util/str_util.hpp"
 #include "server/socket_server.hpp"
+#include "server/handler.hpp"
 
 // 全局标志用于优雅关闭
 std::atomic<bool> running(true);
@@ -32,7 +33,7 @@ void signal_handler(int signal)
   exit(0);
 }
 
-void handle_client(int client_fd, sockaddr_in client_addr)
+void handle_client(int client_fd, sockaddr_in client_addr, ServerConfig &config)
 {
   while (true)
   {
@@ -52,39 +53,7 @@ void handle_client(int client_fd, sockaddr_in client_addr)
 
     std::cout << "<<<<<<<<  Request End  <<<<<<<<\n\n";
 
-    HttpResponse response(HttpStatusCode::NOT_FOUND, "");
-
-    if (base_info.path_segments.empty())
-    {
-      response = HttpResponse(HttpStatusCode::OK, "Welcome to my HTTP server!");
-    }
-    else if (StrUtil::equals_ignore_case(base_info.path_segments[0], "hello"))
-    {
-      response = HttpResponse(HttpStatusCode::OK, "text/plain", "Hello, World!");
-    }
-    else if (StrUtil::equals_ignore_case(base_info.path_segments[0], "echo"))
-    {
-      if (base_info.path_segments.size() != 2)
-      {
-        response = HttpResponse(HttpStatusCode::NOT_FOUND, "Path for echo must be /echo/{message}");
-      }
-      else
-      {
-        response = HttpResponse(HttpStatusCode::OK, base_info.path_segments[1]);
-      }
-    }
-    else if (StrUtil::equals_ignore_case(base_info.path_segments[0], "user-agent"))
-    {
-      auto headers = request.get_headers();
-      if (headers.find("User-Agent") != headers.end())
-      {
-        response = HttpResponse(HttpStatusCode::OK, headers["User-Agent"]);
-      }
-      else
-      {
-        response = HttpResponse(HttpStatusCode::OK, "No User-Agent header found");
-      }
-    }
+    HttpResponse response = DefaultHandler::handle(request, config);
 
     // 处理客户端请求
     std::string response_str = response.build_response();
@@ -102,12 +71,13 @@ void handle_client(int client_fd, sockaddr_in client_addr)
   }
 }
 
-void start_server(uint16_t port, size_t max_threads)
+void start_server(uint16_t port, size_t max_threads, std::string &directory)
 {
-
+  ServerConfig config{directory};
   server = std::make_unique<SocketServer>(
       port,
       max_threads,
+      config,
       ThreadPool::WaitStrategy::BLOCK // 或 REJECT、CALLER_RUNS
   );
 
@@ -138,15 +108,19 @@ int main(int argc, char **argv)
 
   uint16_t port = 4221;
   size_t threads = 10;
+  std::string directory = "";
 
   app.add_option("-p,--port", port, "Port to listen on")
       ->default_val("4221");
   app.add_option("-t,--threads", threads, "Number of worker threads")
       ->default_val("10");
+  // --directory
+  app.add_option("-d,--directory", directory, "Directory to serve files from")
+      ->default_val(".");
 
   CLI11_PARSE(app, argc, argv);
 
-  start_server(port, threads);
+  start_server(port, threads, directory);
 
   return 0;
 }
