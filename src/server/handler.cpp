@@ -84,7 +84,7 @@ void register_routes()
         // 检查文件是否已存在
         if (std::filesystem::exists(full_path))
         {
-            return HttpResponse(HttpStatusCode::CREATED, "File already exists");
+            return HttpResponse(HttpStatusCode::BAD_REQUEST, "File already exists");
         }
         // 创建并写入文件
         std::ofstream file(full_path, std::ios::out | std::ios::binary);
@@ -94,6 +94,6 @@ void register_routes()
         }
         file.write(file_content.c_str(), file_content.size());
         file.close();
-        return HttpResponse(HttpStatusCode::OK, "File uploaded successfully");
+        return HttpResponse(HttpStatusCode::CREATED, "File uploaded successfully");
     });
 }
