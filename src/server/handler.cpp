@@ -74,6 +74,7 @@ void register_routes()
         }
         const std::string &file_content = req.get_body();
         std::string full_path = config.directory + "/" + file_name;
+        std::cout << "Uploading file to: '" << full_path << "'\n";
         // 检查文件是否已存在
         if (std::filesystem::exists(full_path))
         {
