@@ -10,7 +10,9 @@
 #include <signal.h>
 #include <atomic>
 
+#ifndef CLI11_COMPILE
 #define CLI11_COMPILE
+#endif
 #include <CLI/CLI.hpp>
 
 #include "protocol/http.hpp"
