@@ -41,6 +41,26 @@ std::tuple<std::string, std::string> parse_request_header(std::string &line_str)
     return {key, value};
 }
 
+AcceptEncoding parse_accept_encoding(const std::string &header_value)
+{
+    // 使用逗号分隔符拆分编码列表
+    std::vector<std::string> encodings = StrUtil::split(header_value, ",");
+    for (const auto &encoding : encodings)
+    {
+        std::string trimmed_encoding = StrUtil::trim(encoding);
+        if (trimmed_encoding.empty())
+        {
+            continue;
+        }
+        AcceptEncoding encoding_enum = AcceptEncodingHelper::to_enum(trimmed_encoding);
+        if (encoding_enum != AcceptEncoding::NONE)
+        {
+            return encoding_enum;
+        }
+    }
+    return AcceptEncoding::NONE;
+}
+
 void HttpRequest::parse_header_line(std::string &header_line)
 {
     std::smatch match;
@@ -58,7 +78,7 @@ void HttpRequest::parse_header_line(std::string &header_line)
         }
         else if (StrUtil::equals_ignore_case(header_key, std::string(HttpHeaders::ACCEPT_ENCODING)))
         {
-            accept_encoding_ = AcceptEncodingHelper::to_enum(header_value);
+            accept_encoding_ = parse_accept_encoding(header_value);
         }
     }
 }
