@@ -7,7 +7,11 @@ AcceptEncoding AcceptEncodingHelper::to_enum(const std::string &encoding_str)
     {
         return AcceptEncoding::GZIP;
     }
-    return AcceptEncoding::INENTITY;
+    else if (StrUtil::equals_ignore_case(encoding_str, "identity"))
+    {
+        return AcceptEncoding::INENTITY;
+    }
+    return AcceptEncoding::NONE;
 }
 
 std::string AcceptEncodingHelper::to_string(AcceptEncoding encoding)
@@ -16,7 +20,9 @@ std::string AcceptEncodingHelper::to_string(AcceptEncoding encoding)
     {
     case AcceptEncoding::GZIP:
         return "gzip";
-    default:
+    case AcceptEncoding::INENTITY:
         return "identity";
+    default:
+        return "";
     }
 }

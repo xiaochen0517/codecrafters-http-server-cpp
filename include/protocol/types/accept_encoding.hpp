@@ -5,6 +5,7 @@
 
 enum class AcceptEncoding
 {
+    NONE,
     INENTITY,
     GZIP,
 };

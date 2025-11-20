@@ -36,7 +36,7 @@ private:
     /**
      * 响应编码
      */
-    AcceptEncoding content_encoding_ = AcceptEncoding::INENTITY;
+    AcceptEncoding content_encoding_ = AcceptEncoding::NONE;
 
     /*
     响应体

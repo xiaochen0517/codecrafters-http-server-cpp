@@ -14,7 +14,12 @@ std::string build_response_content_type_header(const ContentType &content_type)
 
 std::string build_response_content_encoding_header(const AcceptEncoding &content_encoding)
 {
-    return "Content-Encoding: " + AcceptEncodingHelper::to_string(content_encoding) + "\r\n";
+    std::string encoding_str = AcceptEncodingHelper::to_string(content_encoding);
+    if (encoding_str.empty())
+    {
+        return "";
+    }
+    return "Content-Encoding: " + encoding_str + "\r\n";
 }
 
 std::string build_response_content_length_header(const std::string &body)

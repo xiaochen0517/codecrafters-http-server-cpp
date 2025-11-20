@@ -23,7 +23,7 @@ private:
     HttpRequestBaseInfo request_base_info_;
     std::unordered_map<std::string, std::string> headers_;
     u_int64_t content_length_ = 0;
-    AcceptEncoding accept_encoding_ = AcceptEncoding::INENTITY;
+    AcceptEncoding accept_encoding_ = AcceptEncoding::NONE;
     std::string body_;
 
     void parse_header_line(std::string &header_line);
