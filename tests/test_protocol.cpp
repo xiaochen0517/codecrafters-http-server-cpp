@@ -1,8 +1,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include <string>
 
-#include "protocol/method.hpp"
-#include "protocol/status_code.hpp"
+#include "protocol/types/method.hpp"
+#include "protocol/types/status_code.hpp"
 
 // 测试 HttpMethod 枚举的转换功能
 TEST_CASE("HttpMethod conversion functions", "[http][method]")

@@ -5,7 +5,7 @@
 #include <sys/socket.h>
 
 #include "protocol/request.hpp"
-#include "protocol/header.hpp"
+#include "protocol/types/header.hpp"
 #include "util/str_util.hpp"
 #include "util/path_util.hpp"
 
@@ -55,6 +55,10 @@ void HttpRequest::parse_header_line(std::string &header_line)
         if (StrUtil::equals_ignore_case(header_key, std::string(HttpHeaders::CONTENT_LENGTH)))
         {
             content_length_ = std::stoull(header_value);
+        }
+        else if (StrUtil::equals_ignore_case(header_key, std::string(HttpHeaders::ACCEPT_ENCODING)))
+        {
+            accept_encoding_ = AcceptEncodingHelper::to_enum(header_value);
         }
     }
 }

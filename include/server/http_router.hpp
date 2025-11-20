@@ -47,7 +47,7 @@ public:
         if (base_info.path_segments.empty())
         {
             return [](HttpRequest &req, ServerConfig &config) {
-                return HttpResponse(HttpStatusCode::OK, "Welcome to the HTTP Server!");
+                return HttpResponse::ok(req, "Welcome to the HTTP Server!");
             };
         }
         std::string method = HttpMethodHelper::to_string(base_info.method);
@@ -86,7 +86,7 @@ public:
             return handler.value()(req, config);
         }
         // 404 处理
-        return HttpResponse(HttpStatusCode::NOT_FOUND, "404 Not Found");
+        return HttpResponse::not_found(req);
     }
 
     // 获取所有路由（用于调试）

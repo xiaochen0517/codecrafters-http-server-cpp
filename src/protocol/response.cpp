@@ -1,22 +1,20 @@
 #include "protocol/response.hpp"
+#include "util/compress_util.hpp"
 
-u_int32_t HttpResponse::get_body_length() const
-{
-    return body_.size();
-}
-
-std::string build_response_status_line(HttpStatusCode status_code)
+std::string build_response_status_line(const HttpStatusCode status_code)
 {
     return "HTTP/1.1 " + http_status_code_to_string(status_code) + "\r\n";
 }
 
-std::string build_response_content_type_header(const std::string &content_type)
+std::string build_response_content_type_header(const ContentType &content_type)
 {
-    if (content_type.empty())
-    {
-        return "";
-    }
-    return "Content-Type: " + content_type + "\r\n";
+    std::string content_type_str = ContentTypeHelper::to_string(content_type);
+    return "Content-Type: " + content_type_str + "\r\n";
+}
+
+std::string build_response_content_encoding_header(const AcceptEncoding &content_encoding)
+{
+    return "Content-Encoding: " + AcceptEncodingHelper::to_string(content_encoding) + "\r\n";
 }
 
 std::string build_response_content_length_header(const std::string &body)
@@ -29,10 +27,23 @@ std::string build_response_body(const std::string &body)
     return "\r\n" + ((body.empty()) ? "" : body);
 }
 
+std::string get_encoding_body(const AcceptEncoding &encoding, const std::string &body)
+{
+    switch (encoding)
+    {
+    case AcceptEncoding::GZIP:
+        return CompressUtil::gzip_compress(body);
+    default:
+        return body;
+    }
+}
+
 std::string HttpResponse::build_response() const
 {
+    std::string body = get_encoding_body(content_encoding_, body_);
     return build_response_status_line(status_code_) +
            build_response_content_type_header(content_type_) +
-           build_response_content_length_header(body_) +
-           build_response_body(body_);
+           build_response_content_encoding_header(content_encoding_) +
+           build_response_content_length_header(body) +
+           build_response_body(body);
 }

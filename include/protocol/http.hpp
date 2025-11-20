@@ -4,9 +4,9 @@
 #include <string>
 #include <vector>
 
-#include "protocol/method.hpp"
-#include "protocol/status_code.hpp"
-#include "protocol/header.hpp"
+#include "protocol/types/method.hpp"
+#include "protocol/types/status_code.hpp"
+#include "protocol/types/header.hpp"
 
 #include "protocol/request.hpp"
 #include "protocol/response.hpp"

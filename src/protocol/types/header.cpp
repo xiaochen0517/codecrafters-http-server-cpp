@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "protocol/header.hpp"
+#include "protocol/types/header.hpp"
 #include "util/str_util.hpp"
 
 std::string HttpHeaders::build_http_header(const std::unordered_map<std::string, std::string> &headers)

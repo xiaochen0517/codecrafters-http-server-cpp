@@ -5,8 +5,9 @@
 #include <unordered_map>
 
 #include "base/exception.hpp"
-#include "protocol/method.hpp"
-#include "protocol/header.hpp"
+#include "protocol/types/method.hpp"
+#include "protocol/types/header.hpp"
+#include "protocol/types/accept_encoding.hpp"
 
 struct HttpRequestBaseInfo
 {
@@ -22,6 +23,7 @@ private:
     HttpRequestBaseInfo request_base_info_;
     std::unordered_map<std::string, std::string> headers_;
     u_int64_t content_length_ = 0;
+    AcceptEncoding accept_encoding_ = AcceptEncoding::INENTITY;
     std::string body_;
 
     void parse_header_line(std::string &header_line);
@@ -42,6 +44,10 @@ public:
     const std::unordered_map<std::string, std::string> &get_headers() const
     {
         return headers_;
+    }
+    const AcceptEncoding &get_accept_encoding() const
+    {
+        return accept_encoding_;
     }
 
     u_int64_t get_content_length() const

@@ -13,32 +13,31 @@ void register_routes()
         HttpRequestBaseInfo base_info = req.get_base_info();
         if (base_info.path_segments.size() != 2)
         {
-            return HttpResponse(HttpStatusCode::NOT_FOUND, "Path for echo must be /echo/{message}");
+            return HttpResponse::not_found(req, "Path for echo must be /echo/{message}");
         }
-        return HttpResponse(HttpStatusCode::OK, base_info.path_segments[1]);
+        return HttpResponse::ok(req, base_info.path_segments[1]);
     });
 
     REGISTER_ROUTE("/hello", "GET", req, config, {
         std::cout << req.get_base_info().path << std::endl;
-        return HttpResponse(HttpStatusCode::OK, "text/plain", "Hello, World!");
+        return HttpResponse::ok(req, "Hello, World!");
     });
 
     REGISTER_ROUTE("/user-agent", "GET", req, config, {
         auto headers = req.get_headers();
         if (headers.find("User-Agent") != headers.end())
         {
-            return HttpResponse(HttpStatusCode::OK, headers["User-Agent"]);
+            return HttpResponse::ok(req, headers["User-Agent"]);
         }
         else
         {
-            return HttpResponse(HttpStatusCode::OK, "No User-Agent header found");
+            return HttpResponse::ok(req, "No User-Agent header found");
         }
     });
 
     REGISTER_ROUTE("/files", "GET", req, config, {
         HttpRequestBaseInfo base_info = req.get_base_info();
-        std::string current_response_content_type = HttpResponseContentType::APPLICATION_OCTET_STREAM;
-        HttpResponse response(HttpStatusCode::NOT_FOUND, current_response_content_type, "Not Found Specified File");
+        HttpResponse response = HttpResponse::not_found(req, ContentType::APPLICATION_OCTET_STREAM, "Not Found Specified File");
         // 获取文件路径
         if (base_info.path_segments.size() >= 2 && !base_info.path_segments[1].empty())
         {
@@ -55,7 +54,7 @@ void register_routes()
             {
                 std::ostringstream ss;
                 ss << file.rdbuf();
-                response = HttpResponse(HttpStatusCode::OK, current_response_content_type, ss.str());
+                response = HttpResponse::ok(req, ContentType::APPLICATION_OCTET_STREAM, ss.str());
             }
         }
         return response;
@@ -65,12 +64,12 @@ void register_routes()
         HttpRequestBaseInfo base_info = req.get_base_info();
         if (base_info.path_segments.size() != 2 || base_info.path_segments[1].empty())
         {
-            return HttpResponse(HttpStatusCode::NOT_FOUND, "No file name specified in path");
+            return HttpResponse::not_found(req, "No file name specified in path");
         }
         std::string file_name = base_info.path_segments[1];
         if (req.get_content_length() == 0)
         {
-            return HttpResponse(HttpStatusCode::BAD_REQUEST, "No file content provided");
+            return HttpResponse::custom(req, HttpStatusCode::BAD_REQUEST, "No file content provided");
         }
         const std::string &file_content = req.get_body();
         std::vector<std::string> file_paths;
@@ -83,16 +82,16 @@ void register_routes()
         // 检查文件是否已存在
         if (std::filesystem::exists(full_path))
         {
-            return HttpResponse(HttpStatusCode::BAD_REQUEST, "File already exists");
+            return HttpResponse::custom(req, HttpStatusCode::BAD_REQUEST, "File already exists");
         }
         // 创建并写入文件
         std::ofstream file(full_path, std::ios::out | std::ios::binary);
         if (!file)
         {
-            return HttpResponse(HttpStatusCode::INTERNAL_SERVER_ERROR, "Failed to create file");
+            return HttpResponse::custom(req, HttpStatusCode::INTERNAL_SERVER_ERROR, "Failed to create file");
         }
         file.write(file_content.c_str(), file_content.size());
         file.close();
-        return HttpResponse(HttpStatusCode::CREATED, "File uploaded successfully");
+        return HttpResponse::custom(req, HttpStatusCode::CREATED, "File uploaded successfully");
     });
 }

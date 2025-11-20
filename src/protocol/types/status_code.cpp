@@ -1,4 +1,4 @@
-#include "protocol/status_code.hpp"
+#include "protocol/types/status_code.hpp"
 
 std::string http_status_code_to_string(HttpStatusCode code)
 {

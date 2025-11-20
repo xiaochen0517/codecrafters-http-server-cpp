@@ -4,19 +4,13 @@
 #include <string>
 #include <vector>
 
-#include "protocol/method.hpp"
-#include "protocol/status_code.hpp"
-#include "protocol/header.hpp"
+#include "protocol/types/method.hpp"
+#include "protocol/types/status_code.hpp"
+#include "protocol/types/header.hpp"
+#include "protocol/types/accept_encoding.hpp"
+#include "protocol/types/content_type.hpp"
 
 #include "protocol/request.hpp"
-
-namespace HttpResponseContentType
-{
-    const std::string TEXT_PLAIN = "text/plain";
-    const std::string TEXT_HTML = "text/html";
-    const std::string APPLICATION_JSON = "application/json";
-    const std::string APPLICATION_OCTET_STREAM = "application/octet-stream";
-} // namespace HttpResponseContentType
 
 /*
 HTTP响应类
@@ -37,7 +31,12 @@ private:
     /**
      * 响应类型
      */
-    std::string content_type_;
+    ContentType content_type_;
+
+    /**
+     * 响应编码
+     */
+    AcceptEncoding content_encoding_ = AcceptEncoding::INENTITY;
 
     /*
     响应体
@@ -45,12 +44,67 @@ private:
     std::string body_;
 
 public:
-    HttpResponse(HttpStatusCode status_code, const std::string content_type, const std::string &body)
+    HttpResponse(const HttpStatusCode &status_code, const ContentType content_type, const std::string &body)
         : status_code_(status_code), content_type_(content_type), body_(body) {}
-    HttpResponse(HttpStatusCode status_code, const std::string &body)
-        : HttpResponse(status_code, HttpResponseContentType::TEXT_PLAIN, body) {}
     ~HttpResponse()
     {
+    }
+
+    void set_requset(const HttpRequest &request)
+    {
+        content_encoding_ = request.get_accept_encoding();
+    }
+
+    /*
+        自定义响应
+    */
+    static HttpResponse custom(const HttpRequest &requst, const HttpStatusCode status_code, const ContentType content_type, const std::string &body)
+    {
+        HttpResponse response(status_code, content_type, body);
+        response.set_requset(requst);
+        return response;
+    }
+    static HttpResponse custom(const HttpRequest &requst, const HttpStatusCode status_code, const std::string &body)
+    {
+        return custom(requst, status_code, ContentType::TEXT_PLAIN, body);
+    }
+
+    /*
+        OK响应
+    */
+    static HttpResponse ok(const HttpRequest &requst, const ContentType content_type, const std::string &body)
+    {
+        HttpResponse response(HttpStatusCode::OK, content_type, body);
+        response.set_requset(requst);
+        return response;
+    }
+    static HttpResponse ok(const HttpRequest &requst, const std::string &body)
+    {
+        return ok(requst, ContentType::TEXT_PLAIN, body);
+    }
+    static HttpResponse ok(const HttpRequest &requst)
+    {
+        return ok(requst, ContentType::TEXT_PLAIN, "");
+    }
+
+    /*
+        Not Found响应
+    */
+    static HttpResponse not_found(const HttpRequest &requst, const ContentType content_type, const std::string &body)
+    {
+        HttpResponse response(HttpStatusCode::NOT_FOUND, content_type, body);
+        response.set_requset(requst);
+        return response;
+    }
+    static HttpResponse not_found(const HttpRequest &requst, const std::string &body)
+    {
+        HttpResponse response(HttpStatusCode::NOT_FOUND, ContentType::TEXT_PLAIN, body);
+        response.set_requset(requst);
+        return response;
+    }
+    static HttpResponse not_found(const HttpRequest &requst)
+    {
+        return not_found(requst, "404 Not Found");
     }
 
     HttpStatusCode get_status_code() const
@@ -58,7 +112,10 @@ public:
         return status_code_;
     }
 
-    u_int32_t get_body_length() const;
+    u_int32_t get_body_length() const
+    {
+        return body_.size();
+    }
 
     std::string build_response() const;
 };
