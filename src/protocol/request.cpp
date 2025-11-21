@@ -82,7 +82,7 @@ void HttpRequest::parse_header_line(std::string &header_line)
         }
         else if (StrUtil::equals_ignore_case(header_key, std::string(HttpHeaders::CONNECTION)))
         {
-            keep_alive_ = StrUtil::equals_ignore_case(header_value, "keep-alive");
+            keep_alive_ = !StrUtil::equals_ignore_case(header_value, "close");
         }
     }
 }
