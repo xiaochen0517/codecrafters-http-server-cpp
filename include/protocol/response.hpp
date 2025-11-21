@@ -38,6 +38,11 @@ private:
      */
     AcceptEncoding content_encoding_ = AcceptEncoding::NONE;
 
+    /**
+     * 构建连接头
+     */
+    bool connection_close_ = false;
+
     /*
     响应体
     */
@@ -53,6 +58,7 @@ public:
     void set_requset(const HttpRequest &request)
     {
         content_encoding_ = request.get_accept_encoding();
+        connection_close_ = !request.get_keep_alive();
     }
 
     /*
