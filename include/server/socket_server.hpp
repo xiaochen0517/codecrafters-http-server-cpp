@@ -17,7 +17,7 @@ struct ServerConfig
 {
     std::string directory;
     uint32_t connect_timeout_sec = 5;
-    uint32_t keep_alive_timeout_sec = 10;
+    uint32_t keep_alive_timeout_sec = 30;
     uint32_t max_request_per_connection = 100;
 };
 

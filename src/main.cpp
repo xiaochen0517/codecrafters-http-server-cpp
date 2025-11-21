@@ -87,7 +87,17 @@ void handle_client(int client_fd, sockaddr_in client_addr, ServerConfig &config)
     request_count++;
 
     // 获取客户端请求数据
-    HttpRequest request = HttpRequest::read_form_socket(client_fd);
+    HttpRequest request;
+    try
+    {
+      request = HttpRequest::read_form_socket(client_fd);
+    }
+    catch (const std::exception &e)
+    {
+      std::cerr << e.what() << '\n';
+      break;
+    }
+
     HttpRequestBaseInfo base_info = request.get_base_info();
 
     std::cout << "<<<<<<<< Request Start <<<<<<<<\n"
@@ -113,7 +123,7 @@ void handle_client(int client_fd, sockaddr_in client_addr, ServerConfig &config)
 
     send(client_fd, response_str.c_str(), response_str.size(), 0);
 
-    std::cout << "Client connected: " << inet_ntoa(client_addr.sin_addr) << " send " << http_status_code_to_string(response.get_status_code()) << " response\n";
+    std::cout << "Responsed client: " << inet_ntoa(client_addr.sin_addr) << " send " << http_status_code_to_string(response.get_status_code()) << " response\n";
 
     // 如果不是保持连接，关闭连接
     if (!request.get_keep_alive())
@@ -122,6 +132,7 @@ void handle_client(int client_fd, sockaddr_in client_addr, ServerConfig &config)
       break;
     }
   }
+  std::cout << "Closing connection to " << inet_ntoa(client_addr.sin_addr) << std::endl;
   close(client_fd);
 }
 

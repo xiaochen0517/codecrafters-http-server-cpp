@@ -17,7 +17,11 @@ HttpRequestBaseInfo parse_request_base_info(std::string &line_str)
     std::vector<std::string> components = StrUtil::split(line_str, " ");
     if (components.size() != 3)
     {
-        throw std::runtime_error("Invalid HTTP request line: " + line_str);
+        throw InvalidParameterException("Invalid HTTP request line: " + line_str);
+    }
+    if (components[2] != "HTTP/1.1")
+    {
+        throw InvalidParameterException("Unsupported HTTP version: " + components[2]);
     }
     std::vector<std::string> path_segments = PathUtil::split_url_path(components[1]);
     return HttpRequestBaseInfo{
@@ -32,7 +36,7 @@ std::tuple<std::string, std::string> parse_request_header(std::string &line_str)
     size_t pos = line_str.find(": ");
     if (pos == std::string::npos)
     {
-        throw std::runtime_error("Invalid HTTP header line: " + line_str);
+        throw InvalidParameterException("Invalid HTTP header line: " + line_str);
     }
 
     std::string key = line_str.substr(0, pos);
@@ -118,6 +122,11 @@ HttpRequest HttpRequest::read_form_socket(int socket_fd)
             // 查找下一行的 \r\n
             crlfPos = request.find("\r\n");
         }
+    }
+    // 检查是否正常读取到了请求信息
+    if (http_request.get_base_info().version != "HTTP/1.1")
+    {
+        throw InvalidParameterException("Failed to read HTTP request from socket");
     }
     // 截取 content_length_ 长度的内容作为请求体
     if (http_request.content_length_ > 0 && request.size() >= http_request.content_length_)

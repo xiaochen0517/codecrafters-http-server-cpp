@@ -24,7 +24,7 @@ private:
     std::unordered_map<std::string, std::string> headers_;
     u_int64_t content_length_ = 0;
     AcceptEncoding accept_encoding_ = AcceptEncoding::NONE;
-    bool keep_alive_ = false;
+    bool keep_alive_ = true;
     std::string body_;
 
     void parse_header_line(std::string &header_line);
