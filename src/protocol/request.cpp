@@ -80,6 +80,10 @@ void HttpRequest::parse_header_line(std::string &header_line)
         {
             accept_encoding_ = parse_accept_encoding(header_value);
         }
+        else if (StrUtil::equals_ignore_case(header_key, std::string(HttpHeaders::CONNECTION)))
+        {
+            keep_alive_ = StrUtil::equals_ignore_case(header_value, "keep-alive");
+        }
     }
 }
 

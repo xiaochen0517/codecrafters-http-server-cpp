@@ -16,6 +16,9 @@
 struct ServerConfig
 {
     std::string directory;
+    uint32_t connect_timeout_sec = 5;
+    uint32_t keep_alive_timeout_sec = 10;
+    uint32_t max_request_per_connection = 100;
 };
 
 class SocketServer
@@ -50,7 +53,17 @@ public:
         int opt = 1;
         if (setsockopt(server_fd_, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
         {
-            std::cerr << "setsockopt 失败: " << strerror(errno) << std::endl;
+            std::cerr << "setsockopt 设置地址复用失败: " << strerror(errno) << std::endl;
+            close(server_fd_);
+            return false;
+        }
+        // 设置接收超时 SO_RCVTIMEO
+        struct timeval tv;
+        tv.tv_sec = 30;
+        tv.tv_usec = 0; 
+        if (setsockopt(server_fd_, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) < 0)
+        {
+            std::cerr << "setsockopt 设置接收超时失败: " << strerror(errno) << std::endl;
             close(server_fd_);
             return false;
         }
